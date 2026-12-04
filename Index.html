@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Envio Rápido — Nuvens</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #ffffff;
+      color: #111111;
+      margin: 0;
+      padding: 16px;
+      max-width: 540px;
+    }
+    h2 {
+      margin: 0 0 14px 0;
+      font-size: 20px;
+    }
+    .card {
+      border: 1px solid #d0d7de;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+      background: #ffffff;
+    }
+    .title {
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+    .grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .btn, a.btn {
+      display: inline-block;
+      text-decoration: none;
+      border: 1.5px solid #111111;
+      background: #ffffff;
+      color: #111111;
+      padding: 10px 13px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn.dark {
+      background: #111111;
+      color: #ffffff;
+    }
+    input[type="file"] {
+      display: none;
+    }
+    #arquivoInfo {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #222222;
+      word-break: break-word;
+    }
+    #status {
+      margin-top: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <h2>Envio Rápido para Nuvens</h2>
+
+  <!-- 1. Origem do arquivo -->
+  <div class="card">
+    <div class="title">1. Pegar arquivo</div>
+    <div class="grid">
+      <label class="btn" for="inputCamera">Câmera</label>
+      <input id="inputCamera" type="file" accept="image/*" capture="environment" />
+
+      <label class="btn" for="inputGaleria">Galeria / Arquivos</label>
+      <input id="inputGaleria" type="file" accept="*/*" />
+    </div>
+    <div id="arquivoInfo">Nenhum arquivo selecionado ainda.</div>
+  </div>
+
+  <!-- 2. Envio direto para pastas do Google Drive (via Apps Script) -->
+  <div class="card">
+    <div class="title">2. Enviar direto para Google Drive</div>
+    <div class="grid">
+      <button class="btn dark" onclick="enviarDrive('ID_PASTA_DRIVE_1', 'Drive - Pasta 1')">Drive Pasta 1</button>
+      <button class="btn dark" onclick="enviarDrive('ID_PASTA_DRIVE_2', 'Drive - Pasta 2')">Drive Pasta 2</button>
+      <button class="btn dark" onclick="enviarDrive('ID_PASTA_DRIVE_3', 'Drive - Pasta 3')">Drive Pasta 3</button>
+    </div>
+    <div id="status"></div>
+  </div>
+
+  <!-- 3. Atalhos de File Request (Dropbox e MEGA) -->
+  <div class="card">
+    <div class="title">3. File Request (Dropbox e MEGA)</div>
+    <div class="grid">
+      <a class="btn" href="https://www.dropbox.com/request/SEU_LINK_DROPBOX_1" target="_blank" rel="noopener">
+        Dropbox — Pasta A
+      </a>
+      <a class="btn" href="https://mega.nz/filerequest/SEU_LINK_MEGA_1" target="_blank" rel="noopener">
+        MEGA — Pasta B
+      </a>
+    </div>
+  </div>
+
+  <script>
+    const APPS_SCRIPT_URL = "COLE_AQUI_A_URL_DO_GOOGLE_APPS_SCRIPT";
+    let arquivoSelecionado = null;
+
+    function aoEscolherArquivo(evento) {
+      const file = evento.target.files && evento.target.files[0];
+      if (!file) return;
+      arquivoSelecionado = file;
+      const kb = Math.max(1, Math.round(file.size / 1024));
+      document.getElementById("arquivoInfo").textContent =
+        "Arquivo pronto: " + file.name + " (" + kb + " KB)";
+      document.getElementById("status").textContent = "";
+    }
+
+    document.getElementById("inputCamera").addEventListener("change", aoEscolherArquivo);
+    document.getElementById("inputGaleria").addEventListener("change", aoEscolherArquivo);
+
+    function arquivoParaBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const resultado = String(reader.result || "");
+          const partes = resultado.split(",");
+          resolve(partes.length > 1 ? partes[1] : "");
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function enviarDrive(folderId, rotuloPasta) {
+      const statusEl = document.getElementById("status");
+
+      if (!arquivoSelecionado) {
+        statusEl.textContent = "Escolha uma foto na Câmera ou um arquivo na Galeria/Arquivos primeiro.";
+        return;
+      }
+
+      if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.indexOf("COLE_AQUI") === 0) {
+        statusEl.textContent = "Configure primeiro a URL do Google Apps Script no código.";
+        return;
+      }
+
+      statusEl.textContent = "Enviando para " + rotuloPasta + "...";
+
+      try {
+        const base64 = await arquivoParaBase64(arquivoSelecionado);
+        const resposta = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            folderId: folderId,
+            fileName: arquivoSelecionado.name,
+            mimeType: arquivoSelecionado.type || "application/octet-stream",
+            base64: base64
+          })
+        });
+
+        const dados = await resposta.json();
+        if (dados.ok) {
+          statusEl.textContent = "Enviado para " + rotuloPasta + ": " + (dados.fileName || arquivoSelecionado.name);
+        } else {
+          statusEl.textContent = "Erro ao enviar: " + (dados.error || "Falha desconhecida");
+        }
+      } catch (erro) {
+        statusEl.textContent = "Erro de rede/envio: " + erro.message;
+      }
+    }
+  </script>
+</body>
+  </html>
+  

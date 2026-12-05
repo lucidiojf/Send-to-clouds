@@ -3,179 +3,220 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Envio Rápido — Nuvens</title>
+  <title>Envio Rápido — Send-to-clouds</title>
   <style>
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
     body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #ffffff;
-      color: #111111;
       margin: 0;
-      padding: 16px;
-      max-width: 540px;
+      padding: 18px;
+      font-family: Arial, Helvetica, sans-serif;
+      background-color: #ffffff;
+      color: #000000;
+    }
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+    .card {
+      border: 1px solid #d0d0d0;
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 16px;
+      background-color: #ffffff;
     }
     h2 {
       margin: 0 0 14px 0;
-      font-size: 20px;
+      font-size: 18px;
+      font-weight: bold;
+      color: #000000;
     }
-    .card {
-      border: 1px solid #d0d7de;
-      border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 14px;
-      background: #ffffff;
-    }
-    .title {
-      font-weight: 700;
-      font-size: 14px;
-      margin-bottom: 10px;
-    }
-    .grid {
+    .btn-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 10px;
     }
-    .btn, a.btn {
-      display: inline-block;
-      text-decoration: none;
-      border: 1.5px solid #111111;
-      background: #ffffff;
-      color: #111111;
-      padding: 10px 13px;
+    button {
+      padding: 12px 18px;
+      font-size: 15px;
+      font-weight: bold;
       border-radius: 8px;
-      font-size: 14px;
-      font-weight: 600;
       cursor: pointer;
+      border: 2px solid #111111;
+      transition: opacity 0.15s ease;
     }
-    .btn.dark {
-      background: #111111;
+    button:active {
+      opacity: 0.75;
+    }
+    .btn-outline {
+      background-color: #ffffff;
+      color: #000000;
+    }
+    .btn-solid {
+      background-color: #111111;
       color: #ffffff;
+    }
+    select {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      font-weight: bold;
+      border: 2px solid #111111;
+      border-radius: 8px;
+      background-color: #ffffff;
+      color: #000000;
+    }
+    .file-info {
+      margin-top: 12px;
+      font-size: 14px;
+      color: #111111;
+    }
+    .status-box {
+      margin-top: 12px;
+      padding: 12px;
+      border: 1px solid #888888;
+      border-radius: 8px;
+      background-color: #ffffff;
+      color: #000000;
+      font-size: 13px;
+      white-space: pre-wrap;
+      word-break: break-word;
     }
     input[type="file"] {
       display: none;
     }
-    #arquivoInfo {
-      margin-top: 10px;
-      font-size: 13px;
-      color: #222222;
-      word-break: break-word;
-    }
-    #status {
-      margin-top: 10px;
-      font-size: 14px;
-      font-weight: 600;
-      white-space: pre-wrap;
-    }
   </style>
 </head>
 <body>
-  <h2>Envio Rápido para Nuvens</h2>
-
-  <!-- 1. Origem do arquivo -->
-  <div class="card">
-    <div class="title">1. Pegar arquivo</div>
-    <div class="grid">
-      <label class="btn" for="inputCamera">Câmera</label>
-      <input id="inputCamera" type="file" accept="image/*" capture="environment" />
-
-      <label class="btn" for="inputGaleria">Galeria / Arquivos</label>
-      <input id="inputGaleria" type="file" accept="*/*" />
+  <div class="container">
+    <!-- 1. Pegar arquivo -->
+    <div class="card">
+      <h2>1. Pegar arquivo</h2>
+      <div class="btn-row">
+        <button type="button" class="btn-outline" onclick="abrirCamera()">Câmera</button>
+        <button type="button" class="btn-outline" onclick="abrirGaleria()">Galeria / Arquivos</button>
+      </div>
+      <input type="file" id="inputCamera" accept="image/*" capture="environment" onchange="selecionarArquivo(event)" />
+      <input type="file" id="inputArquivo" onchange="selecionarArquivo(event)" />
+      <div class="file-info" id="fileInfo">Nenhum arquivo selecionado.</div>
     </div>
-    <div id="arquivoInfo">Nenhum arquivo selecionado ainda.</div>
-  </div>
 
-  <!-- 2. Envio direto para pastas do Google Drive (via Apps Script) -->
-  <div class="card">
-    <div class="title">2. Enviar direto para Google Drive</div>
-    <div class="grid">
-      <button class="btn dark" onclick="enviarDrive('ID_PASTA_DRIVE_1', 'Drive - Pasta 1')">Drive Pasta 1</button>
-      <button class="btn dark" onclick="enviarDrive('ID_PASTA_DRIVE_2', 'Drive - Pasta 2')">Drive Pasta 2</button>
-      <button class="btn dark" onclick="enviarDrive('ID_PASTA_DRIVE_3', 'Drive - Pasta 3')">Drive Pasta 3</button>
+    <!-- 2. Escolher subpasta -->
+    <div class="card">
+      <h2>2. Subpasta de destino</h2>
+      <select id="subpastaSelect">
+        <option value="Arquivos Gerais">Arquivos Gerais</option>
+        <option value="Diversos">Diversos</option>
+        <option value="Financeiro">Financeiro</option>
+        <option value="Medicina">Medicina</option>
+        <option value="Pessoal">Pessoal</option>
+        <option value="Musicas">Musicas</option>
+        <option value="Videos">Videos</option>
+        <option value="Livros pdf">Livros pdf</option>
+        <option value="Contratos">Contratos</option>
+        <option value="Documentos">Documentos</option>
+        <option value="Fotos">Fotos</option>
+        <option value="Projetos">Projetos</option>
+      </select>
     </div>
-    <div id="status"></div>
-  </div>
 
-  <!-- 3. Atalhos de File Request (Dropbox e MEGA) -->
-  <div class="card">
-    <div class="title">3. File Request (Dropbox e MEGA)</div>
-    <div class="grid">
-      <a class="btn" href="https://www.dropbox.com/request/SEU_LINK_DROPBOX_1" target="_blank" rel="noopener">
-        Dropbox — Pasta A
-      </a>
-      <a class="btn" href="https://mega.nz/filerequest/SEU_LINK_MEGA_1" target="_blank" rel="noopener">
-        MEGA — Pasta B
-      </a>
+    <!-- 3. Enviar para as nuvens -->
+    <div class="card">
+      <h2>3. Enviar para nuvens</h2>
+      <div class="btn-row">
+        <button type="button" class="btn-solid" onclick="enviarPara(['gdrive'])">Google Drive</button>
+        <button type="button" class="btn-solid" onclick="enviarPara(['dropbox'])">Dropbox</button>
+        <button type="button" class="btn-solid" onclick="enviarPara(['box'])">Box</button>
+        <button type="button" class="btn-outline" onclick="enviarPara(['gdrive', 'dropbox', 'box'])">Enviar para Todas</button>
+      </div>
+      <div class="status-box" id="statusBox">Aguardando seleção de arquivo...</div>
     </div>
   </div>
 
   <script>
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwMfK0_DMpglZDVInQpzqfCQMfgeEX14L7PEv2-RIzRoxQMFLH7zTkcIfvlLmVgzYKn/exec";
-    let arquivoSelecionado = null;
+    // COLE AQUI A SUA URL /exec DO GOOGLE APPS SCRIPT
+    const APPS_SCRIPT_URL = "COLE_AQUI_SUA_URL_EXEC_DO_APPS_SCRIPT";
 
-    function aoEscolherArquivo(evento) {
-      const file = evento.target.files && evento.target.files[0];
-      if (!file) return;
-      arquivoSelecionado = file;
-      const kb = Math.max(1, Math.round(file.size / 1024));
-      document.getElementById("arquivoInfo").textContent =
-        "Arquivo pronto: " + file.name + " (" + kb + " KB)";
-      document.getElementById("status").textContent = "";
+    let arquivoAtual = null;
+
+    function abrirCamera() {
+      document.getElementById("inputCamera").click();
     }
 
-    document.getElementById("inputCamera").addEventListener("change", aoEscolherArquivo);
-    document.getElementById("inputGaleria").addEventListener("change", aoEscolherArquivo);
+    function abrirGaleria() {
+      document.getElementById("inputArquivo").click();
+    }
 
-    function arquivoParaBase64(file) {
-      return new Promise((resolve, reject) => {
+    function selecionarArquivo(event) {
+      const files = event.target.files;
+      if (!files || !files[0]) return;
+      arquivoAtual = files[0];
+      const tamanhoKB = Math.max(1, Math.round(arquivoAtual.size / 1024));
+      document.getElementById("fileInfo").textContent =
+        "Arquivo pronto: " + arquivoAtual.name + " (" + tamanhoKB + " KB)";
+      document.getElementById("statusBox").textContent =
+        "Pronto para enviar para a subpasta: " + document.getElementById("subpastaSelect").value;
+    }
+
+    function lerArquivoBase64(file) {
+      return new Promise(function(resolve, reject) {
         const reader = new FileReader();
-        reader.onload = () => {
-          const resultado = String(reader.result || "");
-          const partes = resultado.split(",");
-          resolve(partes.length > 1 ? partes[1] : "");
+        reader.onload = function() {
+          resolve(String(reader.result || ""));
         };
-        reader.onerror = reject;
+        reader.onerror = function() {
+          reject(new Error("Erro ao ler o arquivo no navegador."));
+        };
         reader.readAsDataURL(file);
       });
     }
 
-    async function enviarDrive(folderId, rotuloPasta) {
-      const statusEl = document.getElementById("status");
+    async function enviarPara(destinos) {
+      const statusBox = document.getElementById("statusBox");
+      const subpasta = document.getElementById("subpastaSelect").value;
 
-      if (!arquivoSelecionado) {
-        statusEl.textContent = "Escolha uma foto na Câmera ou um arquivo na Galeria/Arquivos primeiro.";
+      if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.indexOf("COLE_AQUI") !== -1) {
+        statusBox.textContent = "Erro: Cole sua URL /exec do Apps Script na variável APPS_SCRIPT_URL dentro do index.html.";
         return;
       }
 
-      if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.indexOf("COLE_AQUI") === 0) {
-        statusEl.textContent = "Configure primeiro a URL do Google Apps Script no código.";
+      if (!arquivoAtual) {
+        statusBox.textContent = "Selecione um arquivo primeiro em '1. Pegar arquivo'.";
         return;
       }
 
-      statusEl.textContent = "Enviando para " + rotuloPasta + "...";
+      statusBox.textContent =
+        "Enviando '" + arquivoAtual.name + "' para [" + destinos.join(", ") + "] na pasta '" + subpasta + "'...";
 
       try {
-        const base64 = await arquivoParaBase64(arquivoSelecionado);
+        const base64 = await lerArquivoBase64(arquivoAtual);
+
         const resposta = await fetch(APPS_SCRIPT_URL, {
           method: "POST",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
           body: JSON.stringify({
-            folderId: folderId,
-            fileName: arquivoSelecionado.name,
-            mimeType: arquivoSelecionado.type || "application/octet-stream",
-            base64: base64
+            fileName: arquivoAtual.name,
+            mimeType: arquivoAtual.type || "application/octet-stream",
+            base64: base64,
+            subpasta: subpasta,
+            destinos: destinos
           })
         });
 
-        const dados = await resposta.json();
-        if (dados.ok) {
-          statusEl.textContent = "Enviado para " + rotuloPasta + ": " + (dados.fileName || arquivoSelecionado.name);
-        } else {
-          statusEl.textContent = "Erro ao enviar: " + (dados.error || "Falha desconhecida");
+        const texto = await resposta.text();
+        try {
+          const json = JSON.parse(texto);
+          statusBox.textContent = JSON.stringify(json, null, 2);
+        } catch (e) {
+          statusBox.textContent = texto;
         }
       } catch (erro) {
-        statusEl.textContent = "Erro de rede/envio: " + erro.message;
+        statusBox.textContent = "Erro de rede/envio: " + (erro && erro.message ? erro.message : String(erro));
       }
     }
   </script>
 </body>
-  </html>
-  
+</html>
